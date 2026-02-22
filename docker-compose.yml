@@ -1,0 +1,27 @@
+# docker-compose.yml
+# Runs the Flask API backend in Docker.
+# Streamlit frontend runs locally (streamlit run frontend/app.py)
+
+version: "3.9"
+
+services:
+  api:
+    build: .
+    container_name: rag_api
+    ports:
+      - "5000:5000"
+    env_file:
+      - .env
+    volumes:
+      - chroma_data:/app/chroma_db
+      - sqlite_data:/app/instance
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+volumes:
+  chroma_data:
+  sqlite_data:
